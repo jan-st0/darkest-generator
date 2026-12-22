@@ -1,9 +1,9 @@
 from typing import Optional
 
 import numpy as np
-import numpy.typing as npt
 
 from core.stat_bounds import StatBounds, get_stat_bounds
+from core.types import FloatVector
 from data_model import Party, Trinket, TrinketEvaluationContext
 from persistence.desire_vector import DVectorManager
 
@@ -14,7 +14,7 @@ def trinket_to_buff_vector(
     trinket: Trinket,
     context: Optional[TrinketEvaluationContext] = None,
     stat_bounds: Optional[StatBounds] = None,
-) -> npt.NDArray[np.float64]:
+) -> FloatVector:
     """Maps the evaluated stats of a trinket into a normalized buff vector."""
     if stat_bounds is None:
         stat_bounds = get_stat_bounds()

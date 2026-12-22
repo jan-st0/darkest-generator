@@ -5,6 +5,7 @@ import numpy as np
 
 from core.game_data import GameCatalog, get_game_catalog
 from core.stat_bounds import StatBounds, get_stat_bounds
+from core.types import FloatVector
 from data_model import CombatSkill
 
 
@@ -25,7 +26,7 @@ class SkillVectorizer:
         effects_attr: str,
         stat_types: tuple[str, ...],
         max_map: dict[str, float],
-    ) -> dict[CombatSkill, np.ndarray]:
+    ) -> dict[CombatSkill, FloatVector]:
         if not stat_types:
             return {}
 
@@ -36,7 +37,7 @@ class SkillVectorizer:
         stat_indices = {stat: i for i, stat in enumerate(stat_types)}
         num_stats = len(stat_types)
 
-        result: dict[CombatSkill, np.ndarray] = {}
+        result: dict[CombatSkill, FloatVector] = {}
         for skill in self._catalog.all_combat_skills():
             if not getattr(skill, is_applicable)():
                 continue
@@ -51,7 +52,7 @@ class SkillVectorizer:
         return result
 
     @cached_property
-    def skills_buff_values(self) -> dict[CombatSkill, np.ndarray]:
+    def skills_buff_values(self) -> dict[CombatSkill, FloatVector]:
         stat_types = self._bounds.all_buff_types
         if not stat_types:
             return {}
@@ -64,7 +65,7 @@ class SkillVectorizer:
         stat_indices = {stat: i for i, stat in enumerate(stat_types)}
         num_stats = len(stat_types)
 
-        result: dict[CombatSkill, np.ndarray] = {}
+        result: dict[CombatSkill, FloatVector] = {}
         for skill in self._catalog.all_combat_skills():
             if not skill.is_buff():
                 continue
@@ -84,7 +85,7 @@ class SkillVectorizer:
         return result
 
     @cached_property
-    def skills_debuff_values(self) -> dict[CombatSkill, np.ndarray]:
+    def skills_debuff_values(self) -> dict[CombatSkill, FloatVector]:
         return self._vectorize_effects(
             is_applicable="is_debuff",
             effects_attr="debuffs",

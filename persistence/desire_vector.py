@@ -2,16 +2,16 @@ from pathlib import Path
 from typing import Optional, TYPE_CHECKING
 
 import numpy as np
-import numpy.typing as npt
 
 from core.io import load_desire_vectors
 from core.paths import FilePaths
+from core.types import FloatVector
 
 if TYPE_CHECKING:
     from core.game_data import GameCatalog
     from core.stat_bounds import StatBounds
 
-type d_vec_type = dict[str, npt.NDArray[np.float64]]
+type DesireVectorMap = dict[str, FloatVector]
 
 REQUIRED_YAML_KEYS: tuple[str, ...] = (
     "buff_stat_order",
@@ -25,8 +25,8 @@ REQUIRED_YAML_KEYS: tuple[str, ...] = (
 class DVectorManager:
     """Loads and validates hero desire and enemy debuff weight vectors from YAML."""
 
-    _desire_vectors: d_vec_type
-    _debuff_vector: npt.NDArray[np.float64]
+    _desire_vectors: DesireVectorMap
+    _debuff_vector: FloatVector
     _extended_desires: dict[str, dict[str, float]]
 
     def __init__(
@@ -71,7 +71,7 @@ class DVectorManager:
             if catalog is not None
             else list(hero_stat_desires.keys())
         )
-        desire_dict: d_vec_type = {}
+        desire_dict: DesireVectorMap = {}
         for hero_name in hero_names:
             if hero_name not in hero_stat_desires:
                 raise ValueError(
@@ -91,12 +91,12 @@ class DVectorManager:
         self._extended_desires = raw_data["hero_extended_desires"]
 
     @property
-    def vec(self) -> d_vec_type:
+    def vec(self) -> DesireVectorMap:
         """Hero desire weight vectors matching the canonical buff stat ordering."""
         return self._desire_vectors
 
     @property
-    def debuff(self) -> npt.NDArray[np.float64]:
+    def debuff(self) -> FloatVector:
         """Strategic enemy debuff weight vector matching canonical debuff ordering."""
         return self._debuff_vector
 

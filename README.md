@@ -117,7 +117,7 @@ cd darkest-generator
 uv sync
 ```
 
-*(Dependencies: `fastapi`, `uvicorn`, `pydantic`, `numpy`, `scikit-learn`, `pandas`, `PyYAML`, `pytest`, `requests`)*
+*(Dependencies: `fastapi`, `uvicorn`, `pydantic`, `numpy`, `scikit-learn`, `PyYAML`, `pytest`)*
 
 ### 2. Run the API Server
 

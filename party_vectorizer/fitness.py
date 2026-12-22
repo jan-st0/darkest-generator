@@ -4,6 +4,7 @@ import numpy as np
 
 from core.skill_index import get_skill_index
 from core.stat_bounds import get_stat_bounds
+from core.types import FloatVector
 from data_model.party_data_model import Party
 from persistence.desire_vector import DVectorManager
 
@@ -41,12 +42,10 @@ UNSCALED_CATEGORIES: list[int] = [
 ]
 CATEGORY_NAMES: tuple[str, ...] = tuple(c.name.lower() for c in Category)
 
-type CatVec = np.typing.NDArray[np.float64]
-
 MAX_POSSIBLE_REACH = 16  # 4 heroes x 4 active skills hitting a rank
 
 
-def party_to_category_vector(party: Party, dvec: DVectorManager) -> CatVec:
+def party_to_category_vector(party: Party, dvec: DVectorManager) -> FloatVector:
     """Encodes a Party into the normalized 19-element category feature vector."""
     bounds = get_stat_bounds()
     skill_index = get_skill_index()

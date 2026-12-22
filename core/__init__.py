@@ -20,11 +20,15 @@ from .stat_bounds import (
     calculate_max_self_heal,
     get_stat_bounds,
 )
+from .types import FloatArray, FloatMatrix, FloatVector
 
 __all__ = [
     "EXCLUDED_BUFF_TYPES",
     "EXCLUDED_DEBUFF_TYPES",
     "FilePaths",
+    "FloatArray",
+    "FloatMatrix",
+    "FloatVector",
     "GameCatalog",
     "GameContext",
     "GameDataHandler",

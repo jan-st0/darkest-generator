@@ -6,12 +6,10 @@ dependencies = [
     "PyYAML",
     "numpy",
     "scikit-learn",
-    "pandas",
     "fastapi",
     "pydantic",
     "uvicorn",
     "pytest",
-    "requests",
 ]
 
 [tool.pytest.ini_options]

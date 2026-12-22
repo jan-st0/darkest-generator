@@ -22,20 +22,21 @@ from sklearn.preprocessing import MinMaxScaler, SplineTransformer
 from core.context import GameContext
 from core.io import load_model, save_model
 from core.paths import FilePaths
+from core.types import FloatArray, FloatMatrix, FloatVector
 from persistence import JsonlDB, PartyDB
 
-from .fitness import UNSCALED_CATEGORIES, CatVec, party_to_category_vector
+from .fitness import UNSCALED_CATEGORIES, party_to_category_vector
 
 
 class Ranker(BaseEstimator, RegressorMixin):
-    def __init__(self, weights: CatVec, preprocessor: Pipeline | None = None) -> None:
+    def __init__(self, weights: FloatVector, preprocessor: Pipeline | None = None) -> None:
         self.weights = np.asarray(weights, dtype=np.float64)
         self.preprocessor = preprocessor
 
     def fit(self, X, y=None) -> Self:
         return self
 
-    def predict(self, X: CatVec) -> float | np.ndarray:
+    def predict(self, X: FloatArray) -> float | FloatVector:
         X_arr = np.asarray(X)
         features = X_arr
         if self.preprocessor is not None and X_arr.shape[-1] != len(self.weights):
@@ -69,7 +70,9 @@ def team_features_pipeline() -> Pipeline:
     return Pipeline(steps)
 
 
-def parse_data_from_db(db: PartyDB, game_context: GameContext) -> tuple[CatVec, CatVec]:
+def parse_data_from_db(
+    db: PartyDB, game_context: GameContext
+) -> tuple[FloatMatrix, FloatMatrix]:
     mapper = game_context.mapper
     reqs = db.load_unique_records()
 
@@ -102,7 +105,9 @@ def parse_data_from_db(db: PartyDB, game_context: GameContext) -> tuple[CatVec, 
     return teams_h_np, teams_l_np
 
 
-def create_diff_vectors(teams_h: CatVec, teams_l: CatVec) -> tuple[CatVec, CatVec]:
+def create_diff_vectors(
+    teams_h: FloatMatrix, teams_l: FloatMatrix
+) -> tuple[FloatMatrix, FloatVector]:
     if len(teams_h) != len(teams_l):
         raise ValueError("teams_h and teams_l must have identical lengths.")
     if len(teams_h) == 0:
@@ -117,7 +122,7 @@ def create_diff_vectors(teams_h: CatVec, teams_l: CatVec) -> tuple[CatVec, CatVe
 
 def predict_team_score(
     model: Ranker,
-    team_catv: CatVec,
+    team_catv: FloatVector,
 ) -> float:
     return float(model.predict(team_catv))
 

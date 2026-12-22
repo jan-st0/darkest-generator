@@ -1,12 +1,9 @@
 from typing import Protocol
 
-import pandas as pd
-
 from data_model import (
     ComparisonRequest,
 )
 from core.io import append_to_party_comp, read_party_comp
-from core.paths import FilePaths
 from core.game_data import GameCatalog, get_game_catalog
 
 from .domain_mapper import PartyDomainMapper
@@ -17,7 +14,6 @@ class PartyDB(Protocol):
     # TODO: Can change all records into a generator
     def load_all_records(self) -> list[ComparisonRequest]: ...
     def load_unique_records(self) -> list[ComparisonRequest]: ...
-    def to_pandas(self) -> pd.DataFrame: ...
 
 
 class JsonlDB:
@@ -42,8 +38,3 @@ class JsonlDB:
             ComparisonRequest.model_validate_json(req)
             for req in dict.fromkeys(read_party_comp()) # preserves order of teams
         ]
-
-        
-
-    def to_pandas(self) -> pd.DataFrame:
-        return pd.read_json(FilePaths.PARTY_COMPARISON_JSONL.value, lines=True)
