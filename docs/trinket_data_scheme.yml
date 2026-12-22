@@ -53,13 +53,13 @@ Class-specific 2-piece item sets (primarily Crimson Court trinkets) offering an 
 
 ---
 
-## 3. Data Ingestion Guide (Python / `game_data_manager.py`)
+## 3. Data Ingestion Guide (Python / `core.game_data`)
 
-When loading with PyYAML and `GameDataManager`:
+When loading with PyYAML and `GameCatalog`:
 ```python
-from game_data_manager import GameDataManager
+from core.game_data import get_game_catalog
 
-mgr = GameDataManager()
+mgr = get_game_catalog()
 
 # Query generic vs class trinkets
 generic_trinkets = [t for t in mgr.trinkets if t.class_restriction is None]

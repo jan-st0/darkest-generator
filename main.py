@@ -3,7 +3,7 @@ from typing import Protocol
 
 import uvicorn
 
-from game_utility import GameContext
+from core.context import GameContext
 from party_vectorizer import run_training_pipeline
 from persistence import JsonlDB
 from team_api import create_team_api
@@ -20,17 +20,14 @@ class StrategyDispatch(Protocol):
 class PsService:
     def run(self) -> None:
         game_ctx = make_game_ctx()
-        app = create_team_api(JsonlDB(game_ctx.gman), game_ctx)
+        app = create_team_api(JsonlDB(game_ctx.catalog), game_ctx)
         uvicorn.run(app)
 
 
 class TrainRankerService:
-    def __init__(self, show_plot: bool = False) -> None:
-        self.show_plot = show_plot
-
     def run(self) -> None:
         game_ctx = make_game_ctx()
-        run_training_pipeline(game_ctx, show_plot=self.show_plot)
+        run_training_pipeline(game_ctx)
 
 
 class NoAction:
@@ -57,20 +54,10 @@ def build_args() -> argparse.ArgumentParser:
         const=TrainRankerService,
         help="Train the party Ranker model and export it to models/ranker.pkl",
     )
-    parser.add_argument(
-        "--show-plot",
-        action="store_true",
-        default=False,
-        help="Interactively display the loss plot in addition to exporting to file",
-    )
     return parser
 
 
 if __name__ == "__main__":
     parser = build_args()
     args = parser.parse_args()
-    handler = args.handler
-    if handler is TrainRankerService:
-        handler(show_plot=args.show_plot).run()
-    else:
-        handler().run()
+    args.handler().run()

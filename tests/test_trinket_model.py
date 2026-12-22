@@ -1,5 +1,5 @@
 import pytest
-from game_data_manager import GameDataManager
+from core.game_data import get_game_catalog
 from data_model.trinket_data_model import (
     Trinket,
     TrinketEffect,
@@ -17,7 +17,7 @@ from party_vectorizer.trinket_evaluator import (
 
 @pytest.fixture(scope="module")
 def mgr():
-    return GameDataManager()
+    return get_game_catalog()
 
 
 def test_trinket_data_models():

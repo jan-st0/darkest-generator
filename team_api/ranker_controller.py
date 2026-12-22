@@ -6,8 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from data_model import PartyRequest, PartyScoreResponse
 from data_model.exceptions import DomainConversionError
-from file_manager import FilePaths
-from game_utility import GameContext
+from core.context import GameContext
+from core.paths import FilePaths
 from party_vectorizer.fitness import party_to_category_vector
 from party_vectorizer.ranker import Ranker
 
@@ -52,7 +52,7 @@ def score_party(
     except DomainConversionError as err:
         raise HTTPException(status_code=400, detail=str(err))
 
-    cat_vector = party_to_category_vector(party, game_ctx)
+    cat_vector = party_to_category_vector(party, game_ctx.dvec)
     score = float(ranker.predict(cat_vector))
     return PartyScoreResponse(score=score)
 

@@ -1,8 +1,9 @@
 from pydantic import BaseModel
 
-from file_manager import load_train_conf
-from game_data_manager import GameDataManager
-from persistence import PartyDomainMapper, DVectorManager
+from persistence import DVectorManager, PartyDomainMapper
+
+from .game_data import GameCatalog, get_game_catalog
+from .io import load_train_conf
 
 
 class ModelConf(BaseModel):
@@ -12,9 +13,9 @@ class ModelConf(BaseModel):
 
 
 class GameContext:
-    def __init__(self) -> None:
-        self.gman = GameDataManager()
-        self.mapper = PartyDomainMapper(self.gman)
+    def __init__(self, catalog: GameCatalog | None = None) -> None:
+        self.catalog = catalog if catalog is not None else get_game_catalog()
+        self.mapper = PartyDomainMapper(self.catalog)
         self.dvec = DVectorManager()
         self.train_conf = load_train_conf()
 

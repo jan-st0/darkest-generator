@@ -10,10 +10,7 @@ dependencies = [
     "fastapi",
     "pydantic",
     "uvicorn",
-    "matplotlib",
-    "scipy",
     "pytest",
-    "uvicorn",
     "requests",
 ]
 

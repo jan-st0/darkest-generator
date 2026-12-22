@@ -1,9 +1,5 @@
-from dataclasses import InitVar, dataclass, field
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field
 from data_model.hero_data_model import CombatSkill, HeroBuild
-
-if TYPE_CHECKING:
-    from game_data_manager import GameDataManager
 
 type Permutation = tuple[HeroBuild, ...]
 
@@ -18,7 +14,6 @@ class Party:
     hero_pos: dict[HeroBuild, set[int]] = field(init=False, default_factory=dict)
     skill_parent_tuple: tuple[tuple[CombatSkill, HeroBuild], ...] = field(init=False)
     all_active_skills: tuple[CombatSkill, ...] = field(init=False)
-    man: InitVar[GameDataManager]
     # cached atributes
     has_mark: bool = field(init=False, default=False)
     has_stun: bool = field(init=False, default=False)
@@ -37,11 +32,13 @@ class Party:
             for skill in hero.active_skills
         )
     
-    def applies_mark(self, man: GameDataManager) -> bool:
-        return not man.mark_skills.isdisjoint(self.all_active_skills)
+    def applies_mark(self) -> bool:
+        from core.skill_index import get_skill_index
+        return not get_skill_index().mark_skills.isdisjoint(self.all_active_skills)
     
-    def applies_stun(self, man: GameDataManager) -> bool:
-        return not man.stun_skills.isdisjoint(self.all_active_skills)
+    def applies_stun(self) -> bool:
+        from core.skill_index import get_skill_index
+        return not get_skill_index().stun_skills.isdisjoint(self.all_active_skills)
 
     def _traverse_permutations(self, positions: dict[HeroBuild, set[int]], perm: Permutation, depth: int) -> None:
         if (depth == 3):
@@ -85,11 +82,11 @@ class Party:
         for hero, pos in self.hero_pos.items():
             hero.init_active_skills(pos)
     
-    def __post_init__(self, man: GameDataManager) -> None:
+    def __post_init__(self) -> None:
         self.set_active_skills()
         self.skill_parent_tuple = self._flatten_skill_parent()
         self.all_active_skills = self._flatten_skill()
-        self.has_mark = self.applies_mark(man)
-        self.has_stun = self.applies_stun(man)
+        self.has_mark = self.applies_mark()
+        self.has_stun = self.applies_stun()
         for hero in self.members:
             hero.setup_post_active_skills()

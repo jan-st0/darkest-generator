@@ -15,8 +15,7 @@ from data_model.hero_data_model import (
     SkillCombatStats,
     StressHealEffect,
     StunEffect,
-)    
-
+)
 from data_model.trinket_data_model import (
     Trinket,
     TrinketEffect,
@@ -24,8 +23,10 @@ from data_model.trinket_data_model import (
     TrinketSet,
 )
 
+
 def parse_buff_debuff(data: dict[str, Any]) -> BuffDebuffEffect:
     return BuffDebuffEffect(**data)
+
 
 def parse_heal(data: Union[dict[str, Any], list[dict[str, Any]]]) -> tuple[HealEffect, ...]:
     if isinstance(data, list):
@@ -36,6 +37,7 @@ def parse_heal(data: Union[dict[str, Any], list[dict[str, Any]]]) -> tuple[HealE
         clean_data = {k: v for k, v in data.items() if k != "has_heal"}
         return (HealEffect(**clean_data),)
     return ()
+
 
 def parse_combat_skill(data: dict[str, Any]) -> CombatSkill:
     return CombatSkill(
@@ -118,5 +120,5 @@ def parse_raw_game_data(
         Metadata(**raw_data["metadata"]),
         tuple(parse_hero(h) for h in raw_data["heroes"].values()),
         tuple(parse_trinket(t) for t in raw_data["trinkets"]),
-        tuple(parse_trinket_set(s) for s in raw_data["trinket_sets"])
+        tuple(parse_trinket_set(s) for s in raw_data["trinket_sets"]),
     )

@@ -31,7 +31,7 @@ Building a solid team requires tracking dozens of moving parts. This project aut
 * **Turns Teams into 19 Measurable Stats:** Converts a 4-hero setup—including base stats, active skills, trinkets, and synergies—into a normalized 19-number vector.
 
 
-* **Ranks Builds with Machine Learning:** Uses a pairwise comparison model (Team A vs. Team B) trained with logistic regression and BFGS optimization to predict an overall score for any team.
+* **Ranks Builds with Machine Learning:** Uses a pairwise comparison model (Team A vs. Team B) trained with scikit-learn's `LogisticRegression` (L-BFGS solver) to predict an overall score for any team.
 
 
 * **Serves Real-Time Insights:** Provides a FastAPI service to inspect active skills, reachable positions, team synergy breakdowns, and composite scores.
@@ -95,13 +95,11 @@ Building a solid team requires tracking dozens of moving parts. This project aut
 * **Language:** Python
 
 
-* **Machine Learning & Math:** scikit-learn, SciPy, NumPy, Pandas
-
+* **Machine Learning & Math:** scikit-learn, NumPy, Pandas
 
 * **Web API & Validation:** FastAPI, Uvicorn, Pydantic
 
-
-* **Data & Plots:** PyYAML, Matplotlib
+* **Data & Config:** PyYAML
 
 
 
@@ -116,11 +114,10 @@ Clone the repository and install the project in editable mode:
 ```bash
 git clone <repo-url>
 cd darkest-generator
-pip install -r pyproject.toml
-
+uv sync
 ```
 
-*(Dependencies: `fastapi`, `uvicorn`, `pydantic`, `numpy`, `scipy`, `scikit-learn`, `pandas`, `PyYAML`, `matplotlib`, `pytest`)*
+*(Dependencies: `fastapi`, `uvicorn`, `pydantic`, `numpy`, `scikit-learn`, `pandas`, `PyYAML`, `pytest`, `requests`)*
 
 ### 2. Run the API Server
 
@@ -136,15 +133,16 @@ Interactive Swagger documentation will be available at `http://localhost:8000/do
 ### 3. Train the Ranking Model
 
 Train the pairwise ranking model on labeled comparison data from `data/party_comparison.jsonl` and export the model to `models/ranker.pkl`:
-Sample of .jsonl dataset for trainig comming soon...
 
 ```bash
 # Train and save the model
 python main.py -r
+```
 
-# Train and view the loss plot interactively
-python main.py -r --show-plot
+### 4. Run Tests
 
+```bash
+pytest
 ```
 
 

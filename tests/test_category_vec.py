@@ -1,14 +1,14 @@
 import pytest
-from game_data_manager import GameDataManager
-from game_utility import GameContext
-from party_vectorizer.fitness import party_to_category_vector
+from core.context import GameContext
+from core.game_data import GameCatalog, get_game_catalog
+from party_vectorizer.fitness import Category, party_to_category_vector
 from data_model.hero_data_model import HeroBuild
 from data_model.party_data_model import Party
 
 
 @pytest.fixture(scope="module")
 def gman():
-    return GameDataManager()
+    return get_game_catalog()
 
 
 @pytest.fixture(scope="module")
@@ -51,12 +51,12 @@ def test_category_vector_untrinketed_party(gman, game_ctx):
             "Smite", "Stunning Blow", "Holy Lance", "Inspiring Cry"
         }),
     )
-    party = Party(members=(b4, b3, b2, b1), man=gman)
-    vec = party_to_category_vector(party, game_ctx)
+    party = Party(members=(b4, b3, b2, b1))
+    vec = party_to_category_vector(party, game_ctx.dvec)
 
-    assert len(vec) == 19
-    assert vec[17] == 0.0
-    assert vec[18] == 1.0
+    assert len(vec) == len(Category)
+    assert vec[Category.TRINKET_SCORE] == 0.0
+    assert vec[Category.ACTIVE_SKILL_COMPLETENESS] == 1.0
 
 
 def test_category_vector_trinketed_party(gman, game_ctx):
@@ -104,10 +104,10 @@ def test_category_vector_trinketed_party(gman, game_ctx):
     )
     b1 = HeroBuild(hero=hel, rank=1, skills=hel_skills, trinkets=hel_trinkets)
 
-    party = Party(members=(b4, b3, b2, b1), man=gman)
-    vec = party_to_category_vector(party, game_ctx)
+    party = Party(members=(b4, b3, b2, b1))
+    vec = party_to_category_vector(party, game_ctx.dvec)
 
-    assert len(vec) == 19
-    assert vec[17] > 0.0
+    assert len(vec) == len(Category)
+    assert vec[Category.TRINKET_SCORE] > 0.0
     assert party.has_mark is True
-    assert vec[9] > 0.0
+    assert vec[Category.VS_MARKED_SYNERGY] > 0.0

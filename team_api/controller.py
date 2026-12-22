@@ -13,10 +13,10 @@ from data_model import (
 )
 from data_model.dto.party_stats import HeroSkillStatus
 from data_model.exceptions import DomainConversionError
-from game_utility import GameContext
+from core.context import GameContext
 from party_vectorizer.fitness import CATEGORY_NAMES, party_to_category_vector
 from persistence import PartyDB
-from .ranker_controller import router as ranker_router
+from .ranker_controller import get_context, router as ranker_router
 
 router = APIRouter(prefix="/team_comparison", tags=["Team Comparison"])
 
@@ -25,16 +25,12 @@ def get_service(request: Request) -> PartyDB:
     return request.app.state.db_context
 
 
-def get_context(request: Request) -> GameContext:
-    return request.app.state.game_ctx
-
-
 @router.post("/create_new", status_code=status.HTTP_201_CREATED)
 def create_new_comparison(
     comparison: ComparisonRequest, db: Annotated[PartyDB, Depends(get_service)]
 ):
     try:
-        db.save_comaparison(comparison)
+        db.save_comparison(comparison)
     except DomainConversionError as err:
         # TODO: add error to logs
         print(f"Team comparison invalid: {comparison=}")
@@ -46,7 +42,7 @@ def create_new_comparison(
 async def get_trinket_info(
     t_name: str, game_ctx: Annotated[GameContext, Depends(get_context)]
 ):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     try:
         return gman.trinkets_by_name[t_name]
     except KeyError as err:
@@ -60,26 +56,26 @@ async def get_trinket_info(
 async def get_skill_info(
     s_name: str, game_ctx: Annotated[GameContext, Depends(get_context)]
 ):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     try:
         return gman.skills_by_name[s_name]
     except KeyError as err:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid trinket name {s_name}; all valid names: {gman.skills_by_name.keys()} \n {err}",
+            detail=f"Invalid skill name {s_name}; all valid names: {gman.skills_by_name.keys()} \n {err}",
         )
 
 
 @router.get("/all_heroes/")
 async def get_all_heroes(game_ctx: Annotated[GameContext, Depends(get_context)]):
-    return [hero.class_name for hero in game_ctx.gman.heroes]
+    return [hero.class_name for hero in game_ctx.catalog.heroes]
 
 
 @router.get("/hero_skills/{h_name}")
 async def get_skills_for_hero(
     h_name: str, game_ctx: Annotated[GameContext, Depends(get_context)]
 ):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     try:
         hero = gman.heroes_by_name[h_name]
         return [skill.name for skill in hero.combat_skills]
@@ -92,7 +88,7 @@ async def get_skills_for_hero(
 
 @router.get("/all_neutral_trinkets/")
 async def get_neutral_trinkets(game_ctx: Annotated[GameContext, Depends(get_context)]):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     return [t.name for t in gman.trinkets if t.class_restriction is None]
 
 
@@ -100,13 +96,13 @@ async def get_neutral_trinkets(game_ctx: Annotated[GameContext, Depends(get_cont
 async def get_hero_specific_trinkets(
     h_name: str, game_ctx: Annotated[GameContext, Depends(get_context)]
 ):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     return [t.name for t in gman.trinkets if t.class_restriction == h_name]
 
 
 @router.get("/game_data_bundle/")
 def get_game_data_bundle(game_ctx: Annotated[GameContext, Depends(get_context)]):
-    gman = game_ctx.gman
+    gman = game_ctx.catalog
     return {
         "heroes": {
             name: {
@@ -130,7 +126,7 @@ def preview_party(
     except DomainConversionError as err:
         raise HTTPException(status_code=400, detail=str(err))
 
-    cat_vector_np = party_to_category_vector(party, game_ctx)
+    cat_vector_np = party_to_category_vector(party, game_ctx.dvec)
     cat_vector = [round(float(v), 4) for v in cat_vector_np]
     category_scores = dict(zip(CATEGORY_NAMES, cat_vector))
 

@@ -1,6 +1,7 @@
 import pickle
 from collections.abc import Generator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any, TextIO
 
 import yaml
@@ -9,29 +10,10 @@ try:
     from yaml import CSafeLoader as SafeLoader
 except ImportError:
     from yaml import SafeLoader  # type: ignore[assignment]
-from enum import Enum
-from pathlib import Path
 
+from .paths import FilePaths
 
-def find_project_root(marker: str = "pyproject.toml") -> Path:
-    """Walk up from this file's directory to locate the repository root"""
-    current = Path(__file__).resolve().parent
-    for parent in [current, *current.parents]:
-        if (parent / marker).exists():
-            return parent
-    return Path.cwd()
-
-
-ROOT_DIR = find_project_root()
-
-
-class FilePaths(Enum):
-    GAME_INFO_SOURCE = ROOT_DIR / "data" / "darkest_dungeon_data-v4.yml"
-    HERO_D_VECTORS = ROOT_DIR / "data" / "hero_d_vector.pkl"
-    PARTY_COMPARISON_JSONL = ROOT_DIR / "data" / "party_comparison.jsonl"
-    RANKER_MODEL = ROOT_DIR / "models" / "ranker.pkl"
-    LOSS_PLOT = ROOT_DIR / "models" / "loss_curve.png"
-    YAML_TRAIN_CONF = ROOT_DIR / "config" / "train_config.yml"
+type raw_data_type = dict[str, Any]
 
 
 @contextmanager
@@ -61,10 +43,16 @@ def load_train_conf() -> dict[str, Any]:
     return _load_simple_yml_no_fallback(FilePaths.YAML_TRAIN_CONF.value)
 
 
-def load_pickle_dict(file_path: Path | str) -> dict[Any, Any]:
-    with open(file_path, "rb") as f:
-        table = pickle.load(f)
-    return table
+def load_desire_vectors(
+    file_path: Path | str = FilePaths.HERO_D_VECTORS.value,
+) -> dict[str, Any]:
+    target_path = Path(file_path)
+    if not target_path.exists():
+        raise FileNotFoundError(f"Desire vector file not found: {target_path}")
+    try:
+        return _load_simple_yml_no_fallback(target_path)
+    except yaml.YAMLError as e:
+        raise ValueError(f"Invalid YAML format in {target_path}: {e}")
 
 
 def save_model(
@@ -81,9 +69,6 @@ def load_model(file_path: Path | str = FilePaths.RANKER_MODEL.value) -> Any:
     target_path = Path(file_path)
     with open(target_path, "rb") as f:
         return pickle.load(f)
-
-
-type raw_data_type = dict[str, Any]
 
 
 class GameDataHandler:
